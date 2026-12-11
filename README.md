@@ -43,6 +43,12 @@ Execute:
 
 npm run start:dev
 
+create a database name with courier
+create a .env file and add this information 
+PORT=6789
+DBPORT='mongodb://localhost:27017/courier'
+JWTSECRET='krishnayera'
+
 The NestJS application will start in development mode.
 
 Once the server starts successfully, the backend API is ready to use.
