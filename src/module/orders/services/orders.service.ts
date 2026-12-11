@@ -7,6 +7,7 @@ import { Tracking } from '../schema/tracking.schema.js';
 import { urban } from '../../../common/commont.js';
 import { PartnerService } from '../../partner/partner.service.js';
 import { TokenManager } from './tokenManager.service.js';
+import { from } from 'rxjs';
 
 @Injectable()
 export class OrdersService {
@@ -95,7 +96,7 @@ export class OrdersService {
       throw new InternalServerErrorException(
         'Cancellation status configuration not found'
       );
-  }
+    }
     return await this.createTracking(id, response.name, response.message).then((res)=>'Order has been cancelled');
   }
 
