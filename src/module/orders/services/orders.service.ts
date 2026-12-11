@@ -6,10 +6,12 @@ import { CourierFactory } from '../factory/courier.factory.js';
 import { Tracking } from '../schema/tracking.schema.js';
 import { urban } from '../../../common/commont.js';
 import { PartnerService } from '../../partner/partner.service.js';
+import { TokenManager } from './tokenManager.service.js';
 
 @Injectable()
 export class OrdersService {
-  constructor(@InjectModel(Orders.name) public _ord:Model<Orders>, public _part:PartnerService, @InjectModel(Tracking.name) public _track:Model<Tracking>,  public courier:CourierFactory){}
+  constructor(@InjectModel(Orders.name) public _ord:Model<Orders>, public _part:PartnerService, @InjectModel(Tracking.name) public _track:Model<Tracking>,  public courier:CourierFactory,
+              public tokenMan:TokenManager){}
 
   async insertOrder(rec:any, partner:any){
     let id = crypto.randomUUID();
@@ -25,16 +27,17 @@ export class OrdersService {
   }
 
   async create(rec:any) {
-    let partner = await this._part.findSingle(rec.courier.partner);
+    let partner:any = await this._part.findSingle(rec.courier.partner);
     if(!partner){
             throw new NotFoundException('Invalid record');
       }
     let {insert, rec:order} = await this.insertOrder(rec, partner);
     try{
-      let partner:any = await this.courier.getAdapter(rec.courier.partner);
-      let cResponse = await partner.createShipment(order, {});
-      // this.createTracking(orId, 'PICKED', 'Collected by the delivery partner');
+      let factory:any = await this.courier.getAdapter(rec.courier.partner);
+      // let cResponse = await this.tokenMan.checkToken(order, factory, partner); // this is used to check and respond according to authentication
+      let cResponse = factory.createShipment(order, partner);
       return {success:true,insert , rec, courierResponse:cResponse};
+
     }catch(error:any){
       throw new HttpException({message:'Unable to create shipment'},HttpStatus.BAD_GATEWAY);
     }
@@ -125,12 +128,13 @@ export class OrdersService {
         }
       })
     }
-    return {
+    let test =  {
       totalRecords:rec.length,
       successFull:result.filter((r:any)=>r.success).length,
       failed:result.filter((r:any)=>!r.success).length,
-      result
     };
+    console.log(test);
+    return test;
   }
 
   async findAll() {

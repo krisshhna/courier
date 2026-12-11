@@ -4,13 +4,14 @@ import { PartnerService } from "../../partner/partner.service.js";
 import { HttpService } from '@nestjs/axios';
 import { OrdersService } from "../services/orders.service.js";
 import { urban } from "../../../common/commont.js";
+import bcrypt from "bcryptjs";
 
 @Injectable()
 export class UrbanBolt implements CourierAdapter{
 
     constructor(public _part:PartnerService, public httpserv:HttpService){}
 
-    async createShipment(order: CourierOrder, config: any): Promise<CourierResponse> {
+    async createShipment(order: CourierOrder, partner: any): Promise<CourierResponse> {
         let rec = await this._part.findSingle(order?.courier?.partner);
         let record = {
             reference_number:order.orderId,
@@ -32,28 +33,30 @@ export class UrbanBolt implements CourierAdapter{
                 total_quantity: order.requestPayload.package.quanity
             }
         };
-        // await this.httpserv.axiosRef.post(`${rec?.baseUrl}/${rec?.apiEndPoint.genOrder}`, record,{headers:
-        //     {
-        //         Authorization:`Bearer ${config}`,
-        //         'Content-Type':'application/json'
-        //     }
-        // }).then((res:any)=>{
-        //     return {
-        //         courierOrderId:res.data,
-        //         awbNumber:res.awb,
-        //         status:res.data.status,
-        //         rawResponse:res.data,
-        //     }
-        // })
-
+        // let accessToken = partner.tokenDetails.accessToken; 
+        // let response:any = await this.communicate(record, partner, accessToken);
+        // return {
+        //     courierOrderId: order.orderId,
+        //     awbNumber: order.courier.awbNumber,
+        //     status:true,
+        //     rawResponse:response.rawRecord,
+        // }
         return {
             courierOrderId: order.orderId,
             awbNumber: order.courier.awbNumber,
-            status:'CREATED',
+            status:true,
             rawResponse:record,
         }
     }
 
+    async communicate(record:any, partner:any, token:any){
+        return await this.httpserv.axiosRef.post(`${partner?.baseUrl}/${partner?.apiEndPoint.genOrder}`, record,{headers:
+            {
+                Authorization:`Bearer ${token}`,
+                'Content-Type':'application/json'
+            }
+        });
+    }
     async track(id:string, status:string){
       let tracking = urban;
       let index = tracking.findIndex(item => item.name === status);

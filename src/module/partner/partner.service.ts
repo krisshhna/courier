@@ -32,4 +32,12 @@ export class PartnerService {
   async remove(id: string) {
     return await this._partner.updateOne({_id:id},{status:'INACTIVE'});
   }
+
+  async updateToken(id:any, rec:any){
+        return await this._partner.findByIdAndUpdate(id,rec,{ new: true });
+  }
+
+  async updateRecord(orderId:string, rec:any){
+    return await this._partner.updateOne({orderId},{authenticate:rec});
+  }
 }

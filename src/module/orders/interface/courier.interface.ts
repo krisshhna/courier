@@ -8,7 +8,7 @@ export interface CourierOrder {
 export interface CourierResponse {
   courierOrderId: string;
   awbNumber: string;
-  status: string;
+  status: any;
   rawResponse: any;
 }
 

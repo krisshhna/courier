@@ -43,24 +43,28 @@ export class OrdersController {
   }
 
   @Post('/bulk')
-  bulkUpd(@Body() body:any){
-    return this.ordersService.bulkOperation(body.allRecord).then((res)=>({
-      result:this.ordersService.findAll(),
-      record:res
-    })).catch((err)=>{
-      if(err instanceof HttpException){
-        throw err;
-      }
+  async bulkUpd(@Body() body:any){
+    let record = await this.ordersService.bulkOperation(body.allRecord);
+    console.log(record);
+    return {result:record};
+    // return this.ordersService.bulkOperation(body.allRecord).then((res)=>({
+    //   result:this.ordersService.findAll(),
+    //   record:res
+    // })).catch((err)=>{
+    //   if(err instanceof HttpException){
+    //     throw err;
+    //   }
 
-      throw new InternalServerErrorException({
-        message:'Unable to cancel order', 
-        code:'ORDER_CANCEL_FAILED'
-      })
-    })
+    //   throw new InternalServerErrorException({
+    //     message:'Unable to cancel order', 
+    //     code:'ORDER_CANCEL_FAILED'
+    //   })
+    // })
   }
 
   @Get('/all')
   findAll() {
+    console.log('all');
     return this.ordersService.findAll().then((res)=>({
       result:res
     })).catch((err)=>{

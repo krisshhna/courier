@@ -9,6 +9,7 @@ import { UrbanBolt } from './adapter/urbanbolt.adapter.js';
 import { PartnerService } from '../partner/partner.service.js';
 import { HttpModule } from '@nestjs/axios';
 import { TrackFactory, Tracking } from './schema/tracking.schema.js';
+import { TokenManager } from './services/tokenManager.service.js';
 
 @Module({
   imports:[
@@ -19,6 +20,6 @@ import { TrackFactory, Tracking } from './schema/tracking.schema.js';
     HttpModule
   ],
   controllers: [OrdersController],
-  providers: [OrdersService, CourierFactory, Delhivery, UrbanBolt],
+  providers: [OrdersService, CourierFactory, Delhivery, UrbanBolt, TokenManager],
 })
 export class OrdersModule {}
